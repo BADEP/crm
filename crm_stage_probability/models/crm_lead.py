@@ -29,14 +29,13 @@ class CrmLead(models.Model):
             )
 
     @api.depends("probability", "automated_probability")
+    # pylint: disable=missing-return
     def _compute_is_automated_probability(self):
-        res = None
         for lead in self:
             if lead.probability != lead.stage_id.probability:
-                res = super(CrmLead, lead)._compute_is_automated_probability()
+                super(CrmLead, lead)._compute_is_automated_probability()
                 continue
             lead.is_automated_probability = False
-        return res
 
     @api.depends(
         lambda self: ["tag_ids", "stage_id", "team_id"] + self._pls_get_safe_fields()
